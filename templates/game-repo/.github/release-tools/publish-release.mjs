@@ -23,6 +23,8 @@ import {
   VERSION_RE
 } from "./lib.mjs";
 
+import { decodedObject, isButtsPack, withUploadRepresentation } from "./web-pack-transport.mjs";
+
 let client;
 let bucket;
 let sourceCommit;
@@ -536,18 +538,19 @@ async function objectExists(key) {
 
 async function uploadImmutableFile(file) {
   try {
-    await client.send(new PutObjectCommand({
+    await withUploadRepresentation(file, (representation) => client.send(new PutObjectCommand({
       Bucket: bucket,
       Key: file.key,
-      Body: createReadStream(file.filename),
-      ContentLength: file.size,
-      ContentMD5: file.md5,
+      Body: createReadStream(representation.filename),
+      ContentLength: representation.size,
+      ContentMD5: representation.md5,
+      ContentEncoding: representation.encoding,
       ContentType: file.contentType,
       CacheControl: "public,max-age=31536000,immutable",
       ContentDisposition: file.key === macKey ? `attachment; filename="${path.posix.basename(file.key)}"` : undefined,
       Metadata: { sha256: file.sha256, sourcecommit: sourceCommit, version },
       IfNoneMatch: "*"
-    }));
+    })));
   } catch (error) {
     if (isPreconditionFailed(error)) throw new Error(`immutable release key appeared during upload: ${file.key}`);
     throw error;
@@ -557,8 +560,12 @@ async function uploadImmutableFile(file) {
 
 async function verifyRemoteFile(file) {
   const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: file.key }));
+  const compressed = head.ContentEncoding === "gzip" && isButtsPack(file.key);
+  const validLength = compressed
+    ? head.ContentLength > 0 && head.ContentLength < file.size
+    : head.ContentLength === file.size;
   if (
-    head.ContentLength !== file.size
+    !validLength
     || head.ContentType !== file.contentType
     || head.Metadata?.sha256 !== file.sha256
     || head.Metadata?.sourcecommit !== sourceCommit
@@ -567,7 +574,7 @@ async function verifyRemoteFile(file) {
     throw new Error(`remote metadata verification failed: ${file.key}`);
   }
   const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: file.key }));
-  const remote = await hashBody(object.Body);
+  const remote = await hashBody(decodedObject(object.Body, head.ContentEncoding, file));
   if (remote.size !== file.size || remote.sha256 !== file.sha256) {
     throw new Error(`remote byte verification failed: ${file.key}`);
   }
