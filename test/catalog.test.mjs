@@ -88,6 +88,7 @@ test("all managed cards are wired and external Pages cards remain static", async
   }
   assert.deepEqual(slugs.sort(), expected.sort());
   assert.match(html, /app.js\?v=geland-4" type="module"/);
-  assert.match(html, /v1\.5\.0<\/span><span><time datetime="2026-08-30"/);
+  const buttsCard = html.split('data-release-slug="butts"')[1].split("</article>")[0];
+  assert.match(buttsCard, /v1\.23\.0<\/span><span><time datetime="2026-12-10"/);
   assert.match(html, /v1\.3\.0<\/span><span><time datetime="2026-09-02"/);
 });
