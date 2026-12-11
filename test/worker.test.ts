@@ -3,6 +3,19 @@ import { describe, expect, it } from "vitest";
 import { testable } from "../src/worker";
 
 describe("release gateway", () => {
+  it("serves the intro as seekable MP4 bytes on cold and warm requests", async () => {
+    const url = "https://games.gregeland.com/game-art/butts-intro-v1-23.mp4";
+    for (const range of ["bytes=0-7", "bytes=-8"]) {
+      const response = await SELF.fetch(url, { headers: { Range: range } });
+      expect(response.status).toBe(206);
+      expect(response.headers.get("Content-Type")).toBe("video/mp4");
+      expect(response.headers.get("Content-Range")).toMatch(/^bytes \d+-\d+\/\d+$/);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      expect(bytes.length).toBe(8);
+      if (range === "bytes=0-7") expect(new TextDecoder().decode(bytes.slice(4))).toBe("ftyp");
+    }
+  });
+
   it("redirects a stable play URL through a validated manifest", async () => {
     await env.GAME_RELEASES.put("manifests/astro-bro/stable.json", JSON.stringify({
       slug: "astro-bro",
