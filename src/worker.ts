@@ -53,6 +53,10 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
     return response;
   }
 
+  if (url.pathname === "/game-art/butts-intro-v1-23.mp4") {
+    return serveIntro(request, env);
+  }
+
   const metadataMatch = /^\/api\/releases\/([^/]+)\/?$/.exec(url.pathname);
   if (metadataMatch) {
     const slug = metadataMatch[1] ?? "";
@@ -83,6 +87,31 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   }
 
   return env.ASSETS.fetch(request);
+}
+
+// The asset binding serves whole files. Cache API matches can stream a byte
+// range from a complete cached response with a known Content-Length.
+async function serveIntro(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  url.search = "";
+  const cache = await caches.open("butts-intro-v1-23");
+  const lookup = new Request(url, { headers: request.headers });
+  let response = await cache.match(lookup);
+  if (!response) {
+    const asset = await env.ASSETS.fetch(new Request(url));
+    if (asset.status !== 200) return asset;
+    const full = new Response(asset.body, asset);
+    full.headers.set("Accept-Ranges", "bytes");
+    full.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    await cache.put(url, full);
+    response = await cache.match(lookup);
+    if (!response) return env.ASSETS.fetch(request);
+  }
+  if (request.method === "HEAD") {
+    await response.body?.cancel();
+    return new Response(null, response);
+  }
+  return response;
 }
 
 async function redirectToRelease(

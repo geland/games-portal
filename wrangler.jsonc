@@ -14,6 +14,7 @@
       "/api/releases/*",
       "/play/*",
       "/download/*",
+      "/game-art/butts-intro-v1-23.mp4",
       "/tracker"
     ]
   },
