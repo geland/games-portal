@@ -650,11 +650,17 @@ nav a:hover {
   content: "";
 }
 
-.card-art img {
+.card-art img,
+.card-art video {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
+}
+
+.card-art video {
+  min-height: 0;
+  object-fit: contain;
 }
 
 .card-body {
