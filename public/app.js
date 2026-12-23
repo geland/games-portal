@@ -7,6 +7,7 @@ const gameCount = document.querySelector("#game-count");
 const filterNames = {
   browser: "browser",
   mac: "Mac",
+  windows: "Windows",
   motion: "motion",
 };
 

@@ -87,8 +87,12 @@ test("all managed cards are wired and external Pages cards remain static", async
     expected.push(...Object.keys(data.games));
   }
   assert.deepEqual(slugs.sort(), expected.sort());
-  assert.match(html, /app.js\?v=geland-4" type="module"/);
+  assert.match(html, /app.js\?v=geland-5" type="module"/);
   const buttsCard = html.split('data-release-slug="butts"')[1].split("</article>")[0];
-  assert.match(buttsCard, /v1\.23\.0<\/span><span><time datetime="2026-12-10"/);
+  assert.match(buttsCard, /v1\.25\.0<\/span><span><time datetime="2026-12-22"/);
+  assert.match(html, /data-filter="windows"/);
+  assert.match(html, /data-platforms="browser mac windows" data-release-slug="butts"/);
+  assert.match(buttsCard, /https:\/\/play\.games\.gregeland\.com\/playtests\/butts\/[^"]+Windows-x64-Playtest\.zip"/);
+  assert.match(buttsCard, /<summary[^>]*>.*Unsigned<\/summary>/);
   assert.match(html, /v1\.3\.0<\/span><span><time datetime="2026-09-02"/);
 });
