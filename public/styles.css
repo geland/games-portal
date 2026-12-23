@@ -763,6 +763,46 @@ nav a:hover {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
+.windows-playtest {
+  display: flow-root;
+  width: 100%;
+}
+
+.windows-playtest .button {
+  float: left;
+  margin-right: 0.65rem;
+}
+
+.windows-playtest summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  cursor: pointer;
+  min-height: 42px;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.22em;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.windows-playtest summary::-webkit-details-marker {
+  display: none;
+}
+
+.windows-playtest summary:hover,
+.windows-playtest details[open] summary {
+  text-decoration-style: solid;
+}
+
+.windows-playtest p {
+  clear: both;
+  margin: 0;
+  padding-top: 0.65rem;
+  text-align: left;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
 .status-pill {
   padding: 0.45rem 0.65rem;
   border: 2px dashed var(--muted);
